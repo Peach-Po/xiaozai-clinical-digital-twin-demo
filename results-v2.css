@@ -1,0 +1,190 @@
+/* Report hierarchy: cost first, risk comparison second, large linked charts below. */
+@font-face{font-family:Manrope;src:url("assets/fonts/Manrope-Variable.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap}
+#xiaozai-stage .x-results-v2 .x-mono,#xiaozai-stage .x-results-v2 svg text{font-family:Manrope,sans-serif;font-variant-numeric:tabular-nums lining-nums}
+#xiaozai-stage .x-results-v2{--report-line:#2c4245;--report-muted:#9cafb4;max-width:2560px;width:100%;margin-inline:auto;padding:20px 2.5% 18px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;height:auto;min-height:calc(100svh - 116px)}
+#xiaozai-stage .x-results-v2 .x-report-head{align-items:center;flex-wrap:nowrap;gap:20px}
+#xiaozai-stage .x-results-v2 .x-report-head h1{font-size:25px;font-weight:500;line-height:1.3;letter-spacing:-.025em}
+#xiaozai-stage .x-results-v2 .x-report-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#a5b8b7;margin-top:6px}
+#xiaozai-stage .x-results-v2 .x-report-meta b{font-weight:400;color:#d7b98e}
+#xiaozai-stage .x-results-v2 .x-result-tools{flex:none;gap:10px}
+#xiaozai-stage .x-results-v2 .x-result-tools>.x-ghost{padding:10px 14px;font-size:13px;background:#142323;border-color:#304745}
+#xiaozai-stage .x-results-v2 .x-dashboard{display:grid;grid-template-columns:minmax(340px,.32fr) minmax(0,.68fr);gap:28px;min-height:800px;flex:none}
+/* Evidence stays spatial, with one large uninterrupted body. */
+#xiaozai-stage .x-results-v2 .x-body-panel{min-height:0;min-width:0;border:0;border-right:1px solid #263e3d;border-radius:0;padding-right:24px;background:radial-gradient(ellipse at 50% 47%,#21554734,transparent 64%)}
+#xiaozai-stage .x-results-v2 .x-panel-head{padding:4px 0 10px;align-items:flex-start;gap:10px}
+#xiaozai-stage .x-results-v2 .x-panel-head .x-eyebrow{font-size:12px;letter-spacing:.08em;color:#82a19b}
+#xiaozai-stage .x-results-v2 .x-panel-head h2{font-size:20px;font-weight:500;letter-spacing:0;margin-top:4px}
+#xiaozai-stage .x-results-v2 .x-panel-head small{font-size:13px;color:#abc1b7;margin-top:5px}
+#xiaozai-stage .x-results-v2 .x-panel-head .x-count{display:inline-block;font-size:12px;white-space:nowrap;color:#a3c1ad;border:0;background:none;padding:3px 0}
+#xiaozai-stage .x-results-v2 .x-twin-canvas{flex:1;min-height:480px}
+#xiaozai-stage .x-results-v2 .x-twin-img{filter:saturate(.76);opacity:.95}
+#xiaozai-stage .x-results-v2 .x-system{width:29%;padding:10px 0;background:linear-gradient(90deg,#0b171bbf,transparent);border-color:#2b413f}
+#xiaozai-stage .x-results-v2 .x-system.right{background:linear-gradient(270deg,#0b171bbf,transparent)}
+#xiaozai-stage .x-results-v2 .x-system strong{font-size:16px;font-weight:500;color:#d9e5df}
+#xiaozai-stage .x-results-v2 .x-system small{display:block;font-size:12px;color:#a9bdb4;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xiaozai-stage .x-results-v2 .x-system em{font-size:13px;margin-left:4px}
+#xiaozai-stage .x-results-v2 .x-model-tools{padding:7px 0;gap:5px}
+#xiaozai-stage .x-results-v2 .x-model-tools button{font-size:13px;padding:6px 8px;background:#142725;border-color:#345048}
+#xiaozai-stage .x-results-v2 .x-system-all,#xiaozai-stage .x-results-v2 .x-system-all button{font-size:12px;color:#a9bdb4}
+#xiaozai-stage .x-results-v2 .x-system-all{padding-bottom:10px}
+#xiaozai-stage .x-results-v2 .x-clinical-timeline{padding:12px 0 0;background:none;border-color:#2b4440}
+#xiaozai-stage .x-results-v2 .x-clinical-timeline .x-eyebrow{font-size:12px;letter-spacing:.07em;color:#89a49a}
+#xiaozai-stage .x-results-v2 .x-events{display:flex;gap:12px;margin-top:8px;flex-direction:row}
+#xiaozai-stage .x-results-v2 .x-event{display:block;flex:1}
+#xiaozai-stage .x-results-v2 .x-event small{font-size:12px;color:#a9bdb4}
+#xiaozai-stage .x-results-v2 .x-event span{font-size:13px;line-height:1.5;margin-top:4px;color:#ccd9d2}
+#xiaozai-stage .x-results-v2 .x-analysis-panel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px}
+/* Cost leads the reading order; all report surfaces share the same dark canvas. */
+#xiaozai-stage .x-result-overview{display:flex;flex-direction:column;gap:16px;flex:none;min-width:0}
+/* One compact comparison band, separated by rules rather than individual cards. */
+#xiaozai-stage .x-risk-details{position:relative;padding:0;background:none;border-radius:0;min-width:0}
+#xiaozai-stage .x-risk-section-head{display:flex;align-items:center;gap:12px;padding-right:140px}
+#xiaozai-stage .x-risk-section-head>div{display:flex;align-items:baseline;gap:16px;min-width:0}
+#xiaozai-stage .x-risk-section-head h2{font-size:19px;font-weight:500;line-height:1.3;white-space:nowrap;letter-spacing:-.02em}
+#xiaozai-stage .x-risk-section-head p{font-size:13px;line-height:1.5;color:#9eb5ae;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:390px}
+#xiaozai-stage .x-risk-window{font-size:13px;white-space:nowrap;color:#b4cbc0;margin-left:auto}
+#xiaozai-stage .x-risk-column-head{display:none}
+#xiaozai-stage .x-results-v2 .x-risk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:10px}
+#xiaozai-stage .x-risk-item{position:relative;min-width:0;border:0;padding:0 18px;border-left:1px solid var(--report-line)}
+#xiaozai-stage .x-risk-item:first-child{padding-left:0;border-left:0}
+#xiaozai-stage .x-risk-item:last-child{padding-right:0}
+#xiaozai-stage .x-risk-item:last-child .x-risk-target{right:0}
+#xiaozai-stage .x-results-v2 .x-risk-card{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:0;text-align:left;border:0;border-radius:4px;background:none;min-width:0;transition:background .18s}
+#xiaozai-stage .x-results-v2 .x-risk-card::before{display:none}
+#xiaozai-stage .x-results-v2 .x-risk-card:hover{background:#a6e4d509}
+#xiaozai-stage .x-results-v2 .x-risk-card.selected{background:#a6e4d50e;box-shadow:inset 0 2px var(--risk-color)}
+#xiaozai-stage .x-results-v2 .x-risk-name{font-size:17px;line-height:1.3;font-weight:500;min-height:44px;color:#e1eae6;max-width:100%}
+#xiaozai-stage .x-risk-name i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--risk-color);margin:0 7px 3px 0}
+#xiaozai-stage .x-results-v2 .x-risk-number{font-size:34px;line-height:1.05;letter-spacing:-.035em;font-weight:500;margin:4px 0 7px;white-space:nowrap;text-align:left;color:var(--risk-color)}
+#xiaozai-stage .x-results-v2 .x-risk-number small{font-size:15px;font-weight:400;margin-left:3px;color:#a8bfb7}
+#xiaozai-stage .x-results-v2 .x-risk-cost{font-size:13px;line-height:1.5;white-space:normal;color:#b1c1b9;display:flex;flex-direction:column;gap:2px}
+#xiaozai-stage .x-risk-cost strong{font-family:Manrope,sans-serif;font-size:15px;font-weight:600;color:#dde9e2;letter-spacing:-.01em}
+#xiaozai-stage .x-results-v2 .x-risk-after{display:block;font-size:12px;line-height:1.5;margin:0;color:#91a99b}
+#xiaozai-stage .x-risk-meter{display:none}
+#xiaozai-stage .x-risk-target{position:absolute;right:18px;bottom:0;left:auto;font-size:12px;background:none;border:0;color:#a9c7b8;padding:2px 0;line-height:1.3}
+#xiaozai-stage .x-risk-item:first-child .x-risk-target{left:auto}
+#xiaozai-stage .x-risk-target:hover{color:#fff;text-decoration:underline}
+#xiaozai-stage .x-risk-section-foot{position:absolute;right:0;top:4px;font-size:12px;color:#a0b5a8}
+#xiaozai-stage .x-risk-section-foot>span{display:none}
+#xiaozai-stage .x-risk-section-foot .x-textbutton{font-size:12px;color:#b6cfc0}
+#xiaozai-stage .x-results-v2 .x-ai-note{font-size:13px;line-height:1.5;gap:8px;color:#a9bcb4;padding:0;flex-wrap:wrap}
+#xiaozai-stage .x-results-v2 .x-ai-note strong{color:#d8c6a2;font-weight:500}
+#xiaozai-stage .x-note-divider{color:#70877b}
+/* Charts use axes and direct labels, rather than another layer of metric tiles. */
+#xiaozai-stage .x-results-v2 .x-charts{min-height:450px;flex:1 1 0;display:flex;flex-direction:column;padding:12px 0 0;border:0;border-top:1px solid var(--report-line);border-radius:0;background:none}
+#xiaozai-stage .x-charts-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+#xiaozai-stage .x-charts-head h3{font-size:20px;font-weight:500;line-height:1.3}
+#xiaozai-stage .x-charts-head p{font-size:13px;color:#8ba7aa;line-height:1.5;margin:4px 0 0}
+#xiaozai-stage .x-results-v2 .x-result-tabs{display:flex;gap:2px;flex-wrap:nowrap;padding:3px;background:#172c31;border:0;border-radius:5px}
+#xiaozai-stage .x-results-v2 .x-result-tabs button{padding:7px 12px;font-size:13px;color:#9eb8bc;border-radius:3px;white-space:nowrap}
+#xiaozai-stage .x-results-v2 .x-result-tabs button[aria-selected="true"]{background:#31515a;color:#e1eeee}
+#xiaozai-stage .x-results-v2 .x-legend{display:flex;flex-wrap:wrap;gap:7px 14px;margin:0 0 6px}
+#xiaozai-stage .x-results-v2 .x-legend button{font-size:13px;line-height:1.4;color:#9fb8ba;padding:1px 0}
+#xiaozai-stage .x-plot-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;flex:1;min-height:150px}
+#xiaozai-stage .x-plot-grid>section{min-width:0;min-height:0;display:flex;flex-direction:column}
+#xiaozai-stage .x-cost-plot{border-left:1px solid #2a4144;padding-left:18px}
+#xiaozai-stage .x-results-v2 .x-chart-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px}
+#xiaozai-stage .x-results-v2 .x-chart-title h3{font-size:15px;line-height:1.5;font-weight:500;color:#c7d8d8}
+#xiaozai-stage .x-results-v2 .x-chart-title span{font-size:13px;white-space:nowrap;color:#86a2a4}
+#xiaozai-stage .x-results-v2 .x-chart-split{border:0;padding:0;margin:0}
+#xiaozai-stage .x-results-v2 .x-chart,#xiaozai-stage .x-results-v2 .x-bar-chart{display:block;width:100%;height:100%;min-height:120px;flex:1 1 0;overflow:visible}
+#xiaozai-stage .x-results-v2 .x-chart-note{font-size:12px;line-height:1.5;color:#789294;text-align:right;margin-top:7px}
+#xiaozai-stage .x-results-v2[data-view="risk"] .x-plot-grid,#xiaozai-stage .x-results-v2[data-view="finance"] .x-plot-grid{grid-template-columns:minmax(0,1fr)}
+#xiaozai-stage .x-results-v2[data-view="finance"] .x-cost-plot{border-left:0;padding-left:0}
+#xiaozai-stage .x-results-v2 .x-financial-detail{font-size:13px;line-height:1.6;padding-top:7px;color:#9fb9b6}
+#xiaozai-stage .x-results-v2 .x-financial-detail strong{color:#c4d7cb;font-weight:500;margin-right:10px}
+#xiaozai-stage .x-results-v2 .x-year-toolbar{display:flex;gap:20px;border:0;border-top:1px solid #36544c;background:none;border-radius:0;padding:10px 0 0;min-width:0}
+#xiaozai-stage .x-results-v2 .x-play{font-size:14px;padding:9px 12px;min-height:36px;background:#b9dfc4;color:#173c29;font-weight:500;white-space:nowrap}
+#xiaozai-stage .x-results-v2 .x-years{order:0;flex:1;min-width:0}
+#xiaozai-stage .x-results-v2 .x-years input{margin:3px 0 8px;accent-color:#b9dfc4}
+#xiaozai-stage .x-results-v2 .x-year-labels button{font-size:12px;padding:3px 0;color:#91ada2;line-height:1.2}
+#xiaozai-stage .x-results-v2 .x-year-labels button.active{color:#d9f2de}
+#xiaozai-stage .x-results-v2 .x-year-big{font-size:24px;min-width:60px;font-weight:500;color:#cbe6d6}
+#xiaozai-stage .x-results-v2 .x-year-big small{font-size:13px}
+
+#xiaozai-stage .x-charts-head>div:first-child{display:flex;align-items:baseline;gap:16px}
+#xiaozai-stage .x-charts-head p{margin:0}
+@media(min-width:1900px) and (min-height:960px){
+ #xiaozai-stage .x-results-v2{height:calc(100svh - 116px)}
+ #xiaozai-stage .x-results-v2 .x-dashboard{min-height:0}
+ #xiaozai-stage .x-results-v2 .x-twin-canvas{min-height:380px}
+ #xiaozai-stage .x-results-v2 .x-charts{min-height:0}
+}
+@media(min-width:1900px){
+ #xiaozai-stage .x-results-v2 .x-risk-name{min-height:23px}
+}
+@media(min-width:2100px){
+ #xiaozai-stage .x-results-v2{padding:24px 3%;gap:22px}
+ #xiaozai-stage .x-results-v2 .x-risk-name{font-size:20px;min-height:28px}
+ #xiaozai-stage .x-results-v2 .x-risk-number{font-size:40px}
+ #xiaozai-stage .x-results-v2 .x-risk-cost{font-size:15px}
+ #xiaozai-stage .x-risk-cost strong{font-size:17px}
+ #xiaozai-stage .x-results-v2 .x-risk-after{font-size:14px}
+}
+@media(max-width:1750px){
+ #xiaozai-stage .x-charts-head>div:first-child{display:block}
+ #xiaozai-stage .x-risk-section-head p{max-width:220px}
+ #xiaozai-stage .x-risk-item{padding-inline:12px}
+ #xiaozai-stage .x-risk-target{left:12px;right:auto}
+ #xiaozai-stage .x-results-v2 .x-risk-card{padding-bottom:24px}
+ #xiaozai-stage .x-results-v2 .x-risk-name{font-size:16px;min-height:62px}
+ #xiaozai-stage .x-results-v2 .x-risk-number{font-size:30px}
+}
+@media(max-width:1599px){
+ #xiaozai-stage .x-results-v2{padding:20px 24px}
+ #xiaozai-stage .x-results-v2 .x-dashboard{grid-template-columns:minmax(300px,.31fr) minmax(0,.69fr);gap:20px}
+ #xiaozai-stage .x-results-v2 .x-body-panel{height:900px;align-self:start;padding-right:18px}
+ #xiaozai-stage .x-results-v2 .x-panel-head{flex-wrap:wrap}
+ #xiaozai-stage .x-results-v2 .x-events{flex-direction:column;gap:8px}
+ #xiaozai-stage .x-results-v2 .x-event{display:flex;align-items:center;gap:12px}
+ #xiaozai-stage .x-results-v2 .x-event span{margin:0}
+ #xiaozai-stage .x-results-v2 .x-charts{flex:none;min-height:0}
+ #xiaozai-stage .x-plot-grid{grid-template-columns:1fr;flex:none;min-height:0;gap:20px}
+ #xiaozai-stage .x-results-v2 .x-chart,#xiaozai-stage .x-results-v2 .x-bar-chart{height:320px;min-height:320px;flex:none}
+ #xiaozai-stage .x-cost-plot{border-left:0;border-top:1px solid #2a4144;padding:18px 0 0}
+ #xiaozai-stage .x-results-v2[data-view="finance"] .x-cost-plot{border-top:0;padding-top:0}
+ #xiaozai-stage .x-charts-head{flex-wrap:wrap}
+ #xiaozai-stage .x-results-v2 .x-year-toolbar{flex-wrap:wrap;gap:12px}
+ #xiaozai-stage .x-results-v2 .x-years{order:3;flex-basis:100%}
+ #xiaozai-stage .x-results-v2 .x-year-big{margin-left:auto}
+}
+@media(max-width:1250px){
+ #xiaozai-stage .x-results-v2 .x-risk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0}
+ #xiaozai-stage .x-risk-item:nth-child(odd){border-left:0;padding-left:0}
+ #xiaozai-stage .x-risk-item:nth-child(odd) .x-risk-target{left:0}
+ #xiaozai-stage .x-results-v2 .x-risk-name{min-height:44px}
+ #xiaozai-stage .x-risk-section-head>div{display:block}
+ #xiaozai-stage .x-risk-section-head p{margin-top:5px;max-width:240px}
+ #xiaozai-stage .x-risk-window{display:none}
+}
+@media(max-width:900px){
+ #xiaozai-stage .x-results-v2 .x-dashboard{display:flex;flex-direction:column}
+ #xiaozai-stage .x-results-v2 .x-analysis-panel{order:0}
+ #xiaozai-stage .x-results-v2 .x-body-panel{order:1;width:100%;height:820px;border:0;padding:18px 0 0;border-top:1px solid var(--report-line)}
+ #xiaozai-stage .x-results-v2 .x-panel-head{flex-wrap:nowrap}
+}
+@media(max-width:560px){
+ #xiaozai-stage .x-results-v2{padding:20px 16px;gap:20px}
+ #xiaozai-stage .x-results-v2 .x-report-head{flex-wrap:wrap;gap:12px}
+ #xiaozai-stage .x-results-v2 .x-report-head h1{font-size:22px}
+ #xiaozai-stage .x-results-v2 .x-report-meta{font-size:12px;gap:5px 12px}
+ #xiaozai-stage .x-risk-section-head{padding-right:100px}
+ #xiaozai-stage .x-risk-section-head h2{font-size:18px}
+ #xiaozai-stage .x-risk-section-head p{white-space:normal;font-size:12px}
+ #xiaozai-stage .x-risk-column-head{font-size:12px}
+ #xiaozai-stage .x-results-v2 .x-risk-name{font-size:15px;min-height:59px}
+ #xiaozai-stage .x-results-v2 .x-risk-number{font-size:28px}
+ #xiaozai-stage .x-results-v2 .x-risk-cost{font-size:12px}
+ #xiaozai-stage .x-risk-cost strong{font-size:13px}
+ #xiaozai-stage .x-results-v2 .x-risk-after{font-size:12px}
+ #xiaozai-stage .x-results-v2 .x-ai-note{font-size:12px;gap:5px}
+ #xiaozai-stage .x-results-v2 .x-result-tabs{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+ #xiaozai-stage .x-results-v2 .x-result-tabs button{font-size:12px;padding:8px 3px;white-space:normal}
+ #xiaozai-stage .x-results-v2 .x-chart-title span{font-size:12px}
+ #xiaozai-stage .x-results-v2 .x-body-panel{height:780px}
+ #xiaozai-stage .x-results-v2 .x-twin-canvas{min-height:380px}
+ #xiaozai-stage .x-results-v2 .x-panel-head{flex-wrap:wrap}
+ #xiaozai-stage .x-results-v2 .x-system strong{font-size:13px}
+ #xiaozai-stage .x-results-v2 .x-system small{font-size:11px}
+ #xiaozai-stage .x-results-v2 .x-year-labels button{font-size:10px}
+}

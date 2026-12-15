@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091214">
+<meta name="description" content="ZAI临床数字孪生大会演示：导入临床档案，构建数字孪生，查看十年健康风险与医疗费用推演。">
+<title>ZAI · 临床数字孪生</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Manrope-Variable.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="import-v2.css?v=17">
+<link rel="stylesheet" href="build-v2.css?v=33">
+<link rel="stylesheet" href="results-v2.css?v=29">
+<link rel="stylesheet" href="results-cost.css?v=33">
+<link rel="stylesheet" href="results-interactions.css?v=30">
+<link rel="stylesheet" href="organ-focus.css?v=31">
+<link rel="stylesheet" href="product-flow.css?v=32">
+<script src="assets/lucide.min.js" defer></script>
+<script src="assets/gsap.min.js" defer></script>
+<script src="organ-viewer.js?v=31" defer></script>
+<script src="case-store.js?v=34" defer></script>
+<script src="pdf-preview.js?v=32" defer></script>
+<script src="money-motion.js?v=33" defer></script>
+<script src="chart-motion.js?v=35" defer></script>
+<script src="app.js?v=35" defer></script>
+<script src="opening.js?v=14" defer></script>
+<script src="build-motion.js?v=35" defer></script>
+</head>
+<body>
+<div id="xiaozai-stage" aria-label="ZAI临床数字孪生大会演示设计">
+  
+  <header class="x-header">
+    <div class="x-row"><button class="x-textbutton" id="x-menu" aria-label="打开分析导航"><i data-lucide="menu" aria-hidden="true"></i></button><button class="x-brand x-zai-brand" data-go="import" aria-label="ZAI · 返回资料导入"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 64" class="x-zai-lockup" aria-hidden="true"><defs><mask id="lockup" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><ellipse cx="32" cy="32" rx="30" ry="27" fill="white"/><circle cx="32" cy="32" r="15.5" fill="black"/><path d="M17.5 2V62M46.5 2V62" stroke="black" stroke-width="3"/></mask></defs><ellipse cx="32" cy="32" rx="30" ry="27" fill="#B8E2D1" mask="url(#lockup)"/><g transform="translate(82 2.5) scale(1.3)" color="#EDF3EC"><g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="butt" stroke-linejoin="round"><path d="M2.6 6.6H33.4L3.6 37.4H34.4"/><path d="M45.8 40V22.6A16 16 0 0 1 77.8 22.6V40M45.8 27H77.8"/><path d="M91.8 4V40"/></g></g></svg></button></div>
+    <nav class="x-steps" aria-label="分析流程"><button class="x-step" data-go="import" aria-current="step"><span>01</span> 导入临床档案</button><span class="x-step-rule"></span><button class="x-step" data-go="build"><span>02</span> 构建数字孪生</button><span class="x-step-rule"></span><button class="x-step" data-go="results"><span>03</span> 推演未来十年</button></nav>
+    <div class="x-row x-top-actions"><span class="x-demo"><span class="x-dot"></span>大会演示</span><button class="x-ghost" id="x-fullscreen" aria-label="进入全屏演示"><i data-lucide="maximize" aria-hidden="true"></i><span>全屏</span></button></div>
+  </header>
+  <main>
+    <section class="x-page x-import-v2" data-page="import" data-opening="ready" aria-label="导入患者档案资料">
+      <div class="x-hero-scene">
+      <div class="x-hero-copy">
+        <div class="x-hero-intro">
+        <div class="x-hero-kicker"><span class="x-dot"></span> 从临床证据，到未来洞察</div>
+        <h1><span class="x-title-mask"><span>让未来健康，</span></span><span class="x-title-mask"><em>提前被看见。</em></span></h1>
+        <p class="x-hero-description">将临床档案转化为数字孪生，<br>看清未来十年的健康风险<br class="x-mobile-break">与医疗费用。</p>
+        </div>
+        <div class="x-hero-support">
+        <div class="x-hero-metrics"><div><strong class="x-mono">08</strong><span>大系统<br><small>全身证据映射</small></span></div><div><strong class="x-mono">10</strong><span>年推演<br><small>风险 × 医疗费用</small></span></div></div>
+        <div class="x-hero-bottom"><span>每一项风险，都有迹可循。</span><button class="x-replay" id="x-replay-opening"><i data-lucide="rotate-ccw" aria-hidden="true"></i>重播开场</button></div>
+        </div>
+      </div>
+      <div class="x-hero-figure" aria-label="人体数字孪生示意">
+        <div class="x-hero-aura" aria-hidden="true"></div><div class="x-hero-axis" aria-hidden="true"></div>
+        <svg class="x-hero-projector" viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="x-projector-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8debd0" stop-opacity="0"/><stop offset=".3" stop-color="#81e8c7" stop-opacity=".025"/><stop offset=".72" stop-color="#75e6bb" stop-opacity=".14"/><stop offset="1" stop-color="#b2ffdf" stop-opacity=".32"/></linearGradient>
+            <radialGradient id="x-projector-source"><stop offset="0" stop-color="#d2ffe8" stop-opacity=".6"/><stop offset=".38" stop-color="#8cf5ca" stop-opacity=".24"/><stop offset="1" stop-color="#6ce6b9" stop-opacity="0"/></radialGradient>
+            <filter id="x-projector-soft" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+          </defs>
+          <g class="x-projector-glow" filter="url(#x-projector-soft)">
+            <path d="M32 0H568L412 310H188Z" fill="url(#x-projector-beam)"/>
+            <path d="M155 20H445L358 310H242Z" fill="url(#x-projector-beam)" opacity=".55"/>
+            <ellipse cx="300" cy="308" rx="190" ry="32" fill="url(#x-projector-source)"/>
+          </g>
+        </svg>
+        <div class="x-hero-orbit" aria-hidden="true"></div>
+        <canvas class="x-hero-particles" aria-hidden="true"></canvas>
+        <img class="x-hero-model" data-x-model="front" src="assets/twin-front.webp" alt="完整展示八大系统的透明人体数字孪生" fetchpriority="high">
+        <img class="x-hero-scan-light" src="assets/twin-front.webp" alt="" aria-hidden="true">
+        <div class="x-figure-index"><span>01 — 08</span><span>人体全息映射</span></div>
+        <div class="x-figure-caption"><span class="x-dot"></span> CLINICAL DIGITAL TWIN</div>
+      </div>
+      </div>
+      <div class="x-import-console">
+        <div class="x-console-heading"><div class="x-console-eyebrow"><span>01 / CLINICAL ARCHIVES</span><span class="x-console-status" data-ready="false"><span class="x-dot"></span>待导入</span></div><h2>导入患者档案资料</h2><p>从一份临床原件，开启十年健康推演。</p></div>
+        <div class="x-console-upload"><button class="x-upload-entry" id="x-drop"><span class="x-document-stack" aria-hidden="true"><i data-lucide="upload"></i></span><strong>选择患者档案</strong><span>或将文件拖放至此</span><small>支持 PDF、门诊/出院图片、检验单文本•单份不超过 20 MB</small></button><input id="x-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" hidden><p class="x-validation" id="x-file-error" role="alert" hidden></p></div>
+        <div class="x-console-files" hidden><div class="x-file-list-heading"><span data-file-count role="status">0 份资料已就绪</span><span id="x-file-list-hint">支持多份导入</span></div><div class="x-file-list" id="x-file-list" tabindex="0" role="region" aria-label="已导入的患者档案"></div></div>
+        <details class="x-case-settings" id="x-case-settings"><summary><span><i data-lucide="sliders-horizontal" aria-hidden="true"></i>病例信息</span><span id="x-case-summary">评估基准日 <i data-lucide="chevron-down" aria-hidden="true"></i></span></summary><div class="x-case-fields"><label class="x-label">病例名称<input class="x-input" id="x-case-name" value="新的健康风险分析" maxlength="50"></label><label class="x-label">评估基准日<input class="x-input" type="date" id="x-case-date" value=""></label></div></details>
+        <div class="x-console-action"><button class="x-primary x-launch" id="x-start" disabled><span>生成数字孪生</span><i data-lucide="arrow-right" aria-hidden="true"></i></button><p><i data-lucide="shield-check" aria-hidden="true"></i>档案保存在此浏览器 · 当前为交互演示</p><button class="x-textbutton x-sample-entry" id="x-use-sample">体验示例病例</button><button class="x-textbutton x-resume-result" id="x-return-result" hidden>返回已生成结果 →</button><span id="x-save-status" class="x-save-status" role="status"></span></div>
+      </div>
+    </section>
+    <section class="x-page x-build x-build-v2" data-page="build" aria-label="正在构建数字孪生" hidden>
+      <div class="x-build-stage" aria-label="扫描临床证据并映射人体数字孪生">
+        <div class="x-grid-plane" aria-hidden="true"></div>
+        <div class="x-orbit" aria-hidden="true"></div><div class="x-orbit second" aria-hidden="true"></div>
+        <div class="x-build-human">
+          <img class="x-build-ghost" data-x-model="front" alt="" aria-hidden="true">
+          <img class="x-build-model" data-x-model="front" alt="由上至下扫描显现的人体数字孪生">
+          <div class="x-scan" aria-hidden="true"></div>
+        </div>
+        <span class="x-particle p1" aria-hidden="true"></span><span class="x-particle p2" aria-hidden="true"></span><span class="x-particle p3" aria-hidden="true"></span><span class="x-particle p4" aria-hidden="true"></span>
+        <div class="x-floating-data one"><span class="x-dot"></span>临床证据已关联</div>
+        <div class="x-floating-data two"><span class="x-dot"></span>循环系统 · 已映射</div>
+        <div class="x-floating-data three"><span class="x-dot"></span>代谢指标 · 已识别</div>
+        <div class="x-build-caption" aria-hidden="true"><span class="x-dot"></span>CLINICAL DIGITAL TWIN</div>
+      </div>
+      <div class="x-build-right">
+        <div class="x-eyebrow">BUILDING YOUR DIGITAL TWIN</div>
+        <h1 class="x-build-title">正在构建数字孪生</h1>
+        <div class="x-build-counter x-mono"><span id="x-progress">0</span><small>%</small></div>
+        <div class="x-track" role="progressbar" aria-label="演示构建进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="x-track-fill"></div></div>
+        <p class="x-build-status" id="x-build-status" aria-live="polite">正在读取病例</p>
+        <ol class="x-build-steps" aria-label="档案处理步骤">
+          <li class="x-build-step is-active" aria-current="step"><span class="x-build-step-marker" aria-hidden="true">01</span><div><strong>读取病例</strong><small>关联病例与原始档案</small></div></li>
+          <li class="x-build-step"><span class="x-build-step-marker" aria-hidden="true">02</span><div><strong>阅读病例资料</strong><small id="x-reading-detail">逐份读取临床原件</small></div></li>
+          <li class="x-build-step"><span class="x-build-step-marker" aria-hidden="true">03</span><div><strong>保存病例证据</strong><small>整理可追溯的原件证据</small></div></li>
+          <li class="x-build-step"><span class="x-build-step-marker" aria-hidden="true">04</span><div><strong>启用场景工具</strong><small>健康风险与医疗费用推演</small></div></li>
+          <li class="x-build-step"><span class="x-build-step-marker" aria-hidden="true">05</span><div><strong>保存健康档案</strong><small>汇总数字孪生与推演结果</small></div></li>
+        </ol>
+        <div class="x-build-actions"><button class="x-ghost" id="x-stop">停止分析</button><button class="x-textbutton" id="x-skip">查看演示结果 <span aria-hidden="true">→</span></button></div>
+        <p class="x-local-note">演示进度 · 约 20 秒完成</p>
+      </div>
+    </section>
+    <section class="x-page x-results x-results-v2" data-page="results" data-view="combined" aria-label="十年健康风险与医疗财务推演结果" hidden>
+      <div class="x-between x-report-head">
+        <div><h1 id="x-report-title">十年健康风险与医疗费用</h1><p class="x-report-meta"><span id="x-result-case">新的健康风险分析</span><span id="x-date-label">评估起点 2026-11-17</span><span id="x-report-files">0 份导入档案</span><b>演示结果 · 未连接分析服务</b></p></div>
+        <div class="x-row x-result-tools"><button class="x-ghost" id="x-archives"><i data-lucide="folder-open" aria-hidden="true"></i>档案 <span id="x-archive-count">0</span></button><button class="x-ghost" id="x-export"><i data-lucide="download" aria-hidden="true"></i>导出报告</button></div>
+      </div>
+      <div class="x-flow-notice" id="x-stale-notice" hidden role="status"><span>资料已更新，当前展示上一次的演示结果。</span><button class="x-ghost" id="x-regenerate">重新生成 →</button></div>
+      <div class="x-dashboard">
+        <section class="x-body-panel"><header class="x-panel-head"><div><div class="x-eyebrow">临床证据</div><h2>八大系统 · 全身映射</h2><small>点击器官，追溯临床原件</small></div><div class="x-body-actions"><span class="x-count">6 个系统有记录</span><button class="x-restore-body" id="x-restore-body" hidden>↺ 还原全身全景</button></div></header><nav class="x-system-nav" id="x-system-nav" aria-label="切换人体系统" hidden></nav><div class="x-twin-canvas"><aside class="x-system-detail" id="x-system-detail" tabindex="-1" aria-label="系统记录详情" hidden></aside><div class="x-twin-viewport" id="x-twin-viewport" tabindex="0" role="group" aria-label="人体示意，拖动平移，方向键移动，加减键缩放"><section class="x-organ-stage" id="x-organ-stage" hidden aria-label="靶器官三维聚焦"><header class="x-organ-title"><small class="x-organ-subtitle"></small><strong class="x-organ-name"></strong></header><div class="x-organ-renderer"></div><div class="x-organ-loading" role="status">正在加载三维器官…</div><div class="x-organ-status" aria-live="polite"></div><p class="x-organ-hint">拖动旋转 · 滚轮缩放</p></section><div class="x-twin-scene"><div class="x-body-measure"></div><img class="x-twin-img" id="x-twin-img" data-x-model="front" alt="患者人体系统的概念映射，正面视图"><button class="x-system left s1" data-system="respiratory"><strong>呼吸系统 <em>3</em></strong><small>降钙素原 · 胸部 CT</small></button><button class="x-system left s2" data-system="digestive"><strong>消化系统 <em>4</em></strong><small>丙氨酸氨基转移酶</small></button><button class="x-system left s3" data-system="urinary"><strong>泌尿与生殖 <em>2</em></strong><small>尿糖 · 肾功能</small></button><button class="x-system right s4" data-system="circulatory"><strong>循环系统 <em>13</em></strong><small>左室射血分数 · 血压</small></button><button class="x-system right s5" data-system="blood"><strong>血液与免疫 <em>6</em></strong><small>糖化血红蛋白 · 白细胞</small></button><button class="x-system right s6" data-system="metabolic"><strong>内分泌与代谢 <em>5</em></strong><small>糖化血红蛋白 · 血糖</small></button><button class="x-organ heart" data-system="circulatory" aria-label="查看心脏临床证据"></button><button class="x-organ lung" data-system="respiratory" aria-label="查看肺部临床证据"></button><button class="x-organ liver" data-system="digestive" aria-label="查看消化系统证据"></button><button class="x-organ kidney" data-system="urinary" aria-label="查看肾脏证据"></button><button class="x-organ blood" data-system="blood" aria-label="查看血液与免疫证据"></button><button class="x-organ metabolic" data-system="metabolic" aria-label="查看代谢系统证据"></button></div></div></div><div class="x-model-tools"><button id="x-reset-model" aria-label="重置人体视图">↺ 重置</button><button id="x-back-model">查看背面</button><button id="x-center-model" aria-label="居中显示人体">居中</button><button id="x-zoom-in" aria-label="放大人体">＋</button><button id="x-zoom-out" aria-label="缩小人体">−</button></div><div class="x-system-all">医学示意模型　·　<button id="x-all-systems">查看全部八大系统 →</button><a class="x-organ-credit" href="assets/anatomy/ATTRIBUTION.txt" target="_blank" rel="noopener">器官模型：BodyParts3D © DBCLS · CC BY 4.0</a></div><div class="x-clinical-timeline"><div class="x-eyebrow">病程演进 / CLINICAL TIMELINE</div><div class="x-events"><button class="x-event" data-event="0"><small>2024.03.25</small><span>急诊入院 / 急诊 PCI</span></button><button class="x-event" data-event="1"><small>2024.03.25</small><span>入院当日化验</span></button><button class="x-event" data-event="2"><small>2024.03.26</small><span>血脂与糖化血红蛋白</span></button></div></div></section>
+        <section class="x-analysis-panel" aria-label="风险明细与变化轨迹">
+          <div class="x-result-overview">
+            <section class="x-money-summary x-conclusions" aria-label="医疗费用结论">
+        <div class="x-money-primary"><div class="x-money-heading"><h2>预计医疗费用</h2><span id="x-summary-year">未来 10 年</span></div><div class="x-money-main"><div class="x-money-value x-mono"><span id="x-money-value">8.71–17.75</span><small>万元</small></div><div class="x-money-caption"><span id="x-summary-type">风险加权期望医疗费</span><span>已去重</span></div></div></div>
+        <div class="x-expense-context"><p id="x-tail-note">高费用情形 · P95 <strong>36.53</strong> 万元</p></div>
+        <div class="x-event-context"><p id="x-event-prob" class="x-event-conclusion"><span>发生任一事件</span><b>95<small>%</small></b><small>未来 10 年累计概率</small></p></div>
+        <div class="x-money-controls"><div class="x-toggle" role="group" aria-label="费用统计口径"><button aria-pressed="true" data-cost="expected">期望费用</button><button aria-pressed="false" data-cost="p95">一旦发生</button></div><p class="x-money-basis">预计直接医疗费<br>2026 年价格基准</p></div>
+      </section>
+            <section class="x-risk-details" aria-labelledby="x-risk-title">
+              <header class="x-risk-section-head"><div><h2 id="x-risk-title">未来健康风险</h2><p id="x-key-risk-label">累计发生概率 · M3 循证队列参考</p></div><span class="x-risk-window" id="x-key-risk-window">未来 10 年</span></header>
+              <p class="x-risk-column-head">累计发生概率 · 对应医疗费用 · M3 循证队列参考</p>
+              <div class="x-risk-grid" id="x-risk-grid"></div>
+              <footer class="x-risk-section-foot"><span>M3 循证队列参考</span><button class="x-textbutton" id="x-key-risk-evidence" data-system="metabolic">最高风险证据 ↗</button></footer>
+            </section>
+          </div>
+          <div class="x-ai-note"><span class="x-dot"></span><strong>AI 循证关联关注</strong><span>消化道出血</span><span class="x-note-divider">/</span><span>肾功能恶化（急性或慢性）</span></div>
+          <div class="x-charts">
+            <div class="x-charts-head"><div><h3 id="x-chart-heading">十年风险与费用轨迹</h3><p id="x-focus-label">4 项风险终点 · 全景联动</p></div><div class="x-result-tabs" role="tablist" aria-label="结果视图"><button role="tab" aria-selected="true" data-mode="combined">风险 × 费用全景</button><button role="tab" aria-selected="false" data-mode="risk">十年风险轨迹</button><button role="tab" aria-selected="false" data-mode="finance">医疗财务储备</button></div></div>
+            <div class="x-legend" id="x-chart-legend"></div>
+            <div class="x-plot-grid" id="x-result-plots" role="tabpanel" aria-label="风险与费用图表">
+              <section class="x-risk-plot"><div class="x-chart-title"><h3>累计发病概率</h3><span>未来 1–10 年 · %</span></div><svg class="x-chart" id="x-risk-chart" role="img" aria-label="四类风险未来十年累计发病概率示意曲线"></svg></section>
+              <section class="x-cost-plot"><div class="x-chart-split" id="x-cost-chart-head"><div class="x-chart-title"><h3 id="x-cost-plot-title">风险加权期望医疗费</h3><span id="x-cost-plot-basis">万元 · 重叠终点只计一次</span></div></div><svg class="x-bar-chart" id="x-cost-chart" role="img" aria-label="逐年医疗费用分病种堆叠示意图"></svg></section>
+            </div>
+            <div class="x-financial-detail" id="x-financial-detail" hidden><strong>费用储备视角</strong>期望费用用于理解整体支出规模，P95 用于观察高费用尾部。保留分病种费用、发生后费用和去重口径；演示稿不生成储备或保险建议。</div>
+            <p class="x-chart-note">原图终点数值 · 中间年度与堆叠比例为交互示意</p>
+          </div>
+          <div class="x-year-toolbar"><button class="x-play" id="x-play"><span aria-hidden="true">▷</span><span id="x-play-label">动态推演 1–10 年</span></button><div class="x-years"><input id="x-year" type="range" min="1" max="10" step="1" value="10" aria-label="推演年份"><div class="x-year-labels" id="x-year-labels"></div></div><div class="x-year-big x-mono">Y<span id="x-current-year">10</span><small>年</small></div></div>
+        </section>
+      </div>
+
+    </section>
+  </main>
+  <footer class="x-footer"><span>ZAI · CLINICAL DIGITAL TWIN</span><span>临床证据可追溯　/　风险与费用可联动　/　未来十年可推演</span><span>DEMO DATA · 2026.11</span></footer>
+  <div class="x-overlay" id="x-overlay" hidden><aside class="x-drawer" role="dialog" aria-modal="true" aria-labelledby="x-drawer-title"><button class="x-drawer-close" id="x-close">关闭 ×</button><div id="x-drawer-content"></div></aside></div>
+  <div class="x-toast" id="x-toast" role="status" hidden></div>
+  
+</div>
+<noscript>请启用 JavaScript 以体验数字孪生构建和十年推演。</noscript>
+</body>
+</html>

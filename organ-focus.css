@@ -1,0 +1,31 @@
+/* The evidence column is retained while real organ meshes replace image zoom. */
+#xiaozai-stage .x-organ-stage{position:absolute;inset:0;z-index:4;overflow:hidden;background:radial-gradient(ellipse at 50% 49%,#183c332b,transparent 70%);cursor:default}
+#xiaozai-stage .x-organ-renderer{position:absolute;inset:58px 0 65px;opacity:0;transition:opacity .4s ease;mask-image:linear-gradient(transparent,#000 7%,#000 92%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 92%,transparent)}
+#xiaozai-stage .x-organ-renderer canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-3px}
+#xiaozai-stage .x-organ-renderer canvas:active{cursor:grabbing}
+#xiaozai-stage .x-organ-stage.is-ready .x-organ-renderer{opacity:1}
+#xiaozai-stage .has-organ-view .x-twin-scene{opacity:0;pointer-events:none;visibility:hidden}
+#xiaozai-stage .x-organ-title{position:absolute;inset:3px 6px auto;z-index:2;pointer-events:none}
+#xiaozai-stage .x-organ-title small{display:block;font-size:11px;letter-spacing:.06em;color:#80a99a;line-height:1.5;margin-bottom:4px}
+#xiaozai-stage .x-organ-title strong{font-size:19px;line-height:1.5;font-weight:500;color:#e1eae4}
+#xiaozai-stage .x-organ-status{position:absolute;left:6px;bottom:38px;font-size:11px;line-height:1.5;color:#b0d5bf}
+#xiaozai-stage .x-organ-status:before{content:'';display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:#b0d5bf}
+#xiaozai-stage .x-organ-hint{position:absolute;left:6px;right:0;bottom:16px;font-size:11px;color:#7f9b90;line-height:1.4;pointer-events:none}
+#xiaozai-stage .x-organ-loading{position:absolute;inset:44% 0 auto;text-align:center;color:#a7c7b6;font-size:13px;line-height:1.8;z-index:5}
+#xiaozai-stage .x-organ-retry{display:block;margin:10px auto;border:1px solid #4b7161;background:#1b382d;color:#d3eadc;padding:7px 13px;border-radius:5px}
+#xiaozai-stage .x-organ-credit{display:block;font-size:9px;color:#627f71;text-decoration:none;margin-top:5px}
+#xiaozai-stage .x-organ-credit:hover{color:#adcdba;text-decoration:underline}
+#xiaozai-stage .is-system-focused .x-organ.active{display:none}
+@media(max-width:1599px) and (min-width:901px){
+ #xiaozai-stage .x-organ-renderer{inset:54px 0 44px}
+ #xiaozai-stage .x-organ-title strong{font-size:18px}
+ #xiaozai-stage .x-organ-status{bottom:24px}
+ #xiaozai-stage .x-organ-hint{bottom:5px}
+}
+@media(max-width:560px){
+ #xiaozai-stage .x-organ-title strong{font-size:15px}
+ #xiaozai-stage .x-organ-title small{font-size:10px;letter-spacing:0}
+ #xiaozai-stage .x-organ-hint{font-size:10px}
+ #xiaozai-stage .x-organ-renderer{inset:62px 0 65px}
+}
+@media(prefers-reduced-motion:reduce){#xiaozai-stage .x-organ-renderer{transition:none}}
