@@ -1,0 +1,44 @@
+柔光人体 / Pearl Anatomy — 2026-10-09
+
+SCOPE
+The BodyParts3D attribution below applies to the adult male model only.
+Female and toddler models use separate ICRP source data and permissions.
+See models/female/ATTRIBUTION.txt and models/toddler/ATTRIBUTION.txt.
+Do not apply the male model's CC BY license to those two variants.
+
+GEOMETRY
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+Official archive: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+Official license: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+License: https://creativecommons.org/licenses/by/4.0/
+Official license checked 2026-10-09; page last updated 2025-02-27.
+
+Historical notice retained in the source OBJ comments:
+BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan.
+Historical license: https://creativecommons.org/licenses/by-sa/2.1/jp/
+
+SOURCE DATA
+BodyParts3D 4.0 selected bones, skin, brain, organs, major vessels and limb muscles.
+BodyParts3D 3.0 selected lung-lobe surfaces.
+The local September 2026 revision-2 adult model supplies the existing anatomical base.
+manifest.json records source identifiers and semantic groups.
+
+MODIFICATIONS
+Color revision 2: milk-peach skin, clearer coral organs, apricot-pink stomach, neutral environment colors, and smoother material roughness. Geometry and semantic part groups unchanged.
+Warm peach translucent skin, faint ivory skeletal surfaces, rose/coral organs and apricot digestive structures. Added 24 selected superficial limb muscle surfaces with preserved source positions. Selective polygon reduction and normalization to 1.78 metres were inherited from the base model. Re-exported as glTF 2.0 GLB; no endorsement by DBCLS is implied.
+
+REFERENCE
+The user-supplied health-dashboard illustration guided the palette, translucency and presentation. The body pose and underlying individual anatomy differ from the illustration. The reference is not embedded in the GLB. Rights to the supplied image are independent of the geometry license.
+
+LIMITS
+Visual presentation model. It is not rigged for skeletal animation. Muscles and small structures are selective, not a complete anatomy atlas. Inherited local intersections at lung bases / diaphragm and diaphragm / liver remain; mixed-version lung-hilum registration and fine internal structures have not been clinically validated. The source model and its original anatomical relationships were retained.
+
+VIEWER
+Three.js 0.180.0, © Three.js authors, MIT license.
+See vendor/THREE-LICENSE.txt. Viewer assets are local and need no external requests.
+
+Keep the geometry attribution when redistributing this model or derived versions.
+
+ZAI conference demo adaptation, 2026-11-18
+Public model obtained from https://xiaozai.baichuan-ai.com/anatomy/pearl-anatomy.glb
+Geometry and source metadata retained without alteration. Focused meshes use new display materials; other anatomy is translucent. Viewer: Three.js 0.170.0 (MIT). Not a patient-specific model.
