@@ -11,23 +11,44 @@
       {name:'心律失常或猝死',short:'心律失常',value:'9.8–19',end:14.4,cost:'0.47–1.51',after:null,color:'#dc8d9b',system:'circulatory'}
     ];
     const systems={respiratory:{name:'呼吸系统',count:3,items:['降钙素原 PCT','胸部 CT','其他原始记录']},digestive:{name:'消化系统',count:4,items:['丙氨酸氨基转移酶 ALT','其他消化系统原始记录']},urinary:{name:'泌尿与生殖',count:2,items:['尿糖','估算肾小球滤过率']},circulatory:{name:'循环系统',count:13,items:['左室射血分数','血压','急诊 PCI 病程记录','其他循环系统原始记录']},blood:{name:'血液与免疫',count:6,items:['糖化血红蛋白 HbA1c','白细胞','其他血液与免疫原始记录']},metabolic:{name:'内分泌与代谢',count:5,items:['糖化血红蛋白 HbA1c','血糖','其他代谢系统原始记录']},nervous:{name:'神经系统',count:null,items:[]},motor:{name:'运动系统',count:null,items:[]}};
-    let state={page:'import',year:10,focus:-1,mode:'combined',cost:'expected',zoom:1,back:false,playing:false,system:null,systemList:false,panX:0,panY:0};
+    const initialState=()=>({page:'import',year:10,focus:-1,mode:'combined',cost:'expected',zoom:1,back:false,playing:false,system:null,systemList:false,panX:0,panY:0});
+    let state=initialState();
     let files=[],buildTimer=null,playTimer=null,toastTimer=null,lastFocused=null,drawerBack=null,previewReturn=null;
     const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function toast(msg){clearTimeout(toastTimer);$('#x-toast').textContent=msg;$('#x-toast').hidden=false;toastTimer=setTimeout(()=>$('#x-toast').hidden=true,3300)}
 
-    let workflow={status:'draft',revision:0,analyzedRevision:-1,progress:0,snapshot:null};
-    let restoring=true,filesDirty=false,saveTimer=null,previewUrl=null,pdfCleanup=null,previewSerial=0,routeFromHistory=false;
-    function persist(){if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveWorkspace,220)}
+    const initialWorkflow=()=>({status:'draft',revision:0,analyzedRevision:-1,progress:0,snapshot:null});
+    let workflow=initialWorkflow();
+    let source='sample',localDraft=null,storageUnavailable=false;
+    let restoring=false,filesDirty=false,saveTimer=null,previewUrl=null,pdfCleanup=null,previewSerial=0;
+    const isSample=()=>source==='sample';
+    const canShowResult=()=>!!workflow.snapshot||(isSample()&&files.length>0);
+    function persist(){if(restoring||isSample())return;clearTimeout(saveTimer);saveTimer=setTimeout(saveWorkspace,220)}
     function saveWorkspace(){
-      if(restoring)return;
-      const dirty=filesDirty;filesDirty=false;
+      if(restoring||isSample())return;
       const data={schema:1,state:{...state,playing:false},workflow:{...workflow},caseName:$('#x-case-name').value,caseDate:$('#x-case-date').value};
-      globalThis.ZaiCaseStore.save(data,dirty?files.map(f=>({...f})):undefined).then(()=>{$('#x-save-status').textContent='已保存在此浏览器'}).catch(()=>{filesDirty=dirty||filesDirty;$('#x-save-status').textContent='浏览器未能保存，当前页面仍可继续操作'});
+      localDraft={...data,files:[...files]};
+      if(storageUnavailable)return;
+      const dirty=filesDirty;filesDirty=false;
+      globalThis.ZaiCaseStore.save(data,dirty?localDraft.files:undefined).then(()=>{
+        if(!isSample())$('#x-save-status').textContent='已保存在此浏览器';
+      }).catch(()=>{
+        filesDirty=dirty||filesDirty;
+        if(!isSample())$('#x-save-status').textContent='浏览器未能保存，当前页面仍可继续操作';
+      });
     }
     function refreshWorkflow(){
       const hasResult=!!workflow.snapshot;
-      $$('.x-step').forEach(b=>{const unavailable=b.dataset.go==='build'?!files.length:b.dataset.go==='results'?!hasResult:false;b.setAttribute('aria-disabled',String(unavailable));b.title=unavailable?(b.dataset.go==='build'?'先导入患者档案':'完成构建后查看结果'):''});
+      $$('.x-step').forEach(b=>{
+        const unavailable=b.dataset.go==='build'?!files.length:b.dataset.go==='results'?!canShowResult():false;
+        b.setAttribute('aria-disabled',String(unavailable||restoring));
+        b.title=unavailable?(b.dataset.go==='build'?'先导入患者档案':'完成构建后查看结果'):'';
+      });
+      $$('[data-source]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.source===source)));
+      $('#x-use-sample').hidden=isSample()&&files.length>0;
+      $('#x-use-sample').textContent=isSample()?'重新载入示例病例':'体验示例病例';
+      $('#x-import-hint').textContent=isSample()&&files.length?'已载入示例病例，可直接生成数字孪生。':'从一份临床原件，开启十年健康推演。';
+      $('#x-source-note').textContent=isSample()?'虚构示例病例 · 仅供演示':'档案仅保存在此浏览器 · 结果为演示数据';
       $('#x-start').disabled=restoring||!files.length;
       $('#x-start span').textContent=workflow.status==='paused'?'继续构建数字孪生':workflow.status==='stale'?'重新生成数字孪生':'生成数字孪生';
       $('#x-return-result').hidden=!hasResult;
@@ -35,7 +56,8 @@
       $('#x-report-files').textContent=(workflow.snapshot?.files.length||files.length)+' 份导入档案';
     }
     function inputsChanged(fileChange=false){
-      workflow.revision++;workflow.progress=0;workflow.status=workflow.snapshot?'stale':'draft';filesDirty=fileChange||filesDirty;
+      workflow.revision++;workflow.progress=0;workflow.status=workflow.snapshot?'stale':'draft';
+      if(fileChange&&!isSample())filesDirty=true;
       refreshWorkflow();persist();
     }
     function validCase(){
@@ -43,27 +65,102 @@
       if(!$('#x-case-name').value.trim()||!$('#x-case-date').value){showPage('import');$('#x-case-settings').open=true;toast('请填写病例名称与评估基准日');$('#x-case-name').focus();return false}return true;
     }
     function beginAnalysis(){if(restoring||!validCase())return;if(state.page==='build')return;if(workflow.status!=='paused')workflow.progress=0;workflow.status='running';showPage('build',true)}
-    function completeBuild(){
+    function recordResult(){
       workflow.status='complete';workflow.progress=100;workflow.analyzedRevision=workflow.revision;
       workflow.snapshot={name:$('#x-case-name').value.trim(),date:$('#x-case-date').value,files:files.map(f=>f.name),completedAt:new Date().toISOString()};
+    }
+    function completeBuild(){
+      recordResult();
       refreshWorkflow();showPage('results');
     }
     function navigate(page){
       if(restoring)return;if(page==='build'){beginAnalysis();return}
-      if(page==='results'&&!workflow.snapshot){toast('请先导入档案并完成数字孪生构建');return}
+      if(page==='results'&&!canShowResult()){toast('请先导入档案并完成数字孪生构建');return}
+      if(page==='results'&&isSample()&&files.length&&state.page!=='results'){
+        if(validCase())completeBuild();
+        return;
+      }
       if(state.page===page){closeDrawer();return}showPage(page);
     }
-    function workspaceDrawer(){drawer(`<div class="x-eyebrow">ANALYSIS WORKSPACE</div><h2 id="x-drawer-title">分析工作台</h2><p>${esc($('#x-case-name').value)} · ${files.length} 份资料</p><p>档案与当前进度保存在此浏览器，可随时返回继续。</p><div class="x-workspace-actions"><button class="x-primary" data-go="import">资料导入与病例信息 →</button><button class="x-primary" data-go="results" ${workflow.snapshot?'':'disabled'}>查看推演结果 →</button><button class="x-primary" id="x-drawer-archives">档案管理 →</button><button class="x-primary" id="x-export" ${workflow.snapshot?'':'disabled'}>报告导出 →</button><button class="x-ghost" id="x-new-case">新建分析</button></div>`)}
-    function newCasePrompt(){drawer(`<div class="x-eyebrow">NEW ANALYSIS</div><h2 id="x-drawer-title">开始新的分析</h2><p>将替换此浏览器当前工作区的档案与结果。本地原文件不会被删除，需要的结果可先导出报告。</p><div class="x-workspace-actions"><button class="x-primary" id="x-confirm-new">新建空白分析</button><button class="x-ghost" id="x-cancel-new">返回当前分析</button></div>`)}
-    function resetCase(){files=[];filesDirty=true;workflow={status:'draft',revision:0,analyzedRevision:-1,progress:0,snapshot:null};state.focus=-1;state.system=null;state.systemList=false;state.mode='combined';state.cost='expected';state.year=10;$('#x-case-name').value='新的健康风险分析';$('#x-case-date').value=new Date().toLocaleDateString('sv-SE');syncCaseDate();renderFiles();showPage('import');toast('新的分析已就绪')}
-    function useSample(){
-      if(files.length){toast('当前已有档案，可直接生成数字孪生');return}
-      const content='ZAI 大会交互演示 · 完全虚构示例\n本文件用于体验导入、构建、风险与费用联动、靶器官及报告导出。\n结果为预设示例，并非由本文件自动分析生成。\n不含真实患者资料。';
-      const file=new File([content],'ZAI-虚构示例病例.txt',{type:'text/plain',lastModified:0});
-      $('#x-case-name').value='大会示例病例 · 完全虚构';$('#x-case-date').value='2026-11-17';syncCaseDate();addFiles([file]);toast('示例档案已就绪，点击生成数字孪生开始体验');
+    function workspaceDrawer(){
+      const note=isSample()?'当前为虚构示例，切换到自行导入可使用本地档案。':'档案与当前进度保存在此浏览器，可随时返回继续。';
+      drawer(`<div class="x-eyebrow">ANALYSIS WORKSPACE</div><h2 id="x-drawer-title">分析工作台</h2><p>${esc($('#x-case-name').value)} · ${files.length} 份资料</p><p>${note}</p><div class="x-workspace-actions"><button class="x-primary" data-go="import">资料导入与病例信息 →</button><button class="x-primary" data-go="results" ${canShowResult()?'':'disabled'}>查看推演结果 →</button><button class="x-primary" id="x-drawer-archives">档案管理 →</button><button class="x-primary" id="x-export" ${workflow.snapshot?'':'disabled'}>报告导出 →</button><button class="x-ghost" id="x-new-case">新建分析</button></div>`);
+    }
+    function newCasePrompt(){drawer(`<div class="x-eyebrow">NEW ANALYSIS</div><h2 id="x-drawer-title">开始新的分析</h2><p>将替换“自行导入”中的档案与结果。本地原文件不会被删除，需要的结果可先导出报告。</p><div class="x-workspace-actions"><button class="x-primary" id="x-confirm-new">新建空白分析</button><button class="x-ghost" id="x-cancel-new">返回当前分析</button></div>`)}
+    function resetCase(){
+      filesDirty=true;
+      loadWorkspace('local',null);
+      toast('新的分析已就绪');
+    }
+    function sampleCase(){
+      const documents=[
+        ['出院小结.txt','2024-03-25  急诊入院，接受急诊 PCI。\n2024-03-26  复查血脂与糖化血红蛋白。'],
+        ['检验报告.txt','检验项目包括血脂、糖化血红蛋白、血糖、白细胞和肾功能。\n本示例未提供原始检验数值与参考区间。']
+      ];
+      return {
+        caseName:'大会示例病例 · 完全虚构',caseDate:'2026-11-17',
+        files:documents.map(([name,body])=>{
+          const content=['ZAI · 虚构示例病例',name.slice(0,-4),body,'仅供交互演示，风险与费用为预设示例。'].join('\n\n');
+          return {name,type:'示例档案',demo:true,file:new File([content],name,{type:'text/plain',lastModified:0})};
+        })
+      };
+    }
+    // The built-in case is ephemeral. Only the local workspace may read or write patient files.
+    function loadWorkspace(next,data,page='import',initial=false){
+      source=next;
+      state={...initialState(),...data?.state,page:'import',playing:false};
+      workflow={...initialWorkflow(),...data?.workflow};
+      if(workflow.status==='running')workflow.status='paused';
+      files=(data?.files||[]).filter(item=>item.file instanceof Blob);
+      $('#x-case-name').value=data?.caseName||'新的健康风险分析';
+      $('#x-case-date').value=data?.caseDate||new Date().toLocaleDateString('sv-SE');
+      $('#x-case-settings').open=false;
+      $('#x-file-error').hidden=true;
+      $('#x-file-list').scrollTop=0;
+      $('#x-save-status').textContent=!isSample()&&storageUnavailable?'无法读取本地存储，本次修改仅在当前页面有效':'';
+      syncCaseDate();renderFiles();
+      if(page==='results'&&isSample())recordResult();
+      if((page==='results'&&!workflow.snapshot)||(page==='build'&&!files.length))page='import';
+      if(page==='build'){
+        if(workflow.status!=='paused')workflow.progress=0;
+        workflow.status='running';
+      }
+      if(initial)activatePage(page,false,true);
+      else showPage(page);
+    }
+    async function switchSource(next,page='import',initial=false){
+      if(restoring)return;
+      clearTimeout(saveTimer);clearTimeout(toastTimer);$('#x-toast').hidden=true;
+      if(!isSample())saveWorkspace();
+      if(next==='sample'){loadWorkspace('sample',sampleCase(),page,initial);return}
+      if(!localDraft){
+        restoring=true;
+        clearInterval(buildTimer);clearTimeout(buildTimer);stopPlayback();
+        globalThis.xiaozaiBuild?.cancelTransition();
+        const main=$('main');main.inert=true;
+        try{
+          const saved=await globalThis.ZaiCaseStore.load();
+          localDraft=saved?.schema===1?saved:{};
+          // Older builds saved their built-in fixture in the local workspace.
+          const fixture=localDraft.files?.[0];
+          if(localDraft.files?.length===1&&fixture?.name==='ZAI-虚构示例病例.txt'&&
+             fixture.file?.lastModified===0&&localDraft.caseName==='大会示例病例 · 完全虚构'){
+            localDraft={};filesDirty=true;
+          }
+        }catch{
+          localDraft={};storageUnavailable=true;
+        }finally{restoring=false;main.inert=false}
+      }
+      loadWorkspace('local',localDraft,page,initial);
     }
     function syncCaseDate(){const summary=$('#x-case-summary');summary.firstChild.textContent=$('#x-case-date').value.replaceAll('-','.')+' '}
-    function syncRoute(page){if(!routeFromHistory&&location.hash!=='#'+page)history.pushState(null,'','#'+page)}
+    function syncRoute(page){
+      const hash='#'+page;
+      if(history.state?.zaiSource===source&&location.hash===hash)return;
+      // Leaving the temporary loading screen must not restart it on Back.
+      const method=history.state?.zaiSource&&location.hash!=='#build'?'pushState':'replaceState';
+      history[method]({zaiSource:source},'',hash);
+    }
 
     function stopPlayback(){clearInterval(playTimer);state.playing=false;$('#x-play-label').textContent='动态推演 1–10 年'}
     const buildStepLabels=['读取病例','阅读病例资料','保存病例证据','启用场景工具','保存健康档案'];
@@ -135,10 +232,16 @@
       requestAnimationFrame(updateFilesHint);
       refreshWorkflow();if(globalThis.lucide)lucide.createIcons({attrs:{width:18,height:18}});
     }
-    function addFiles(list){
+    async function addFiles(list){
+      const incoming=Array.from(list);
+      const supported=f=>/\.(pdf|png|jpe?g|txt)$/i.test(f.name);
+      if(isSample()&&incoming.some(f=>supported(f)&&f.size<=20*1024*1024)){
+        await switchSource('local');
+        if(isSample())return;
+      }
       const errors=[],before=files.length;
-      Array.from(list).forEach(f=>{
-        if(!/\.(pdf|png|jpe?g|txt)$/i.test(f.name))errors.push(`${f.name}：暂不支持该格式`);
+      incoming.forEach(f=>{
+        if(!supported(f))errors.push(`${f.name}：暂不支持该格式`);
         else if(f.size>20*1024*1024)errors.push(`${f.name}：超过 20 MB`);
         else if(files.some(item=>item.name===f.name&&item.file.size===f.size&&item.file.lastModified===f.lastModified))errors.push(`${f.name}：已添加，请勿重复导入`);
         else files.push({name:f.name,type:/\.(png|jpe?g)$/i.test(f.name)?'图像资料':/\.pdf$/i.test(f.name)?'PDF 文档':'文本资料',file:f,demo:false});
@@ -192,7 +295,7 @@
       drawer(`<button class="x-textbutton" data-evidence="${key}:${index}">← 返回指标判读</button><div class="x-eyebrow">SOURCE EVIDENCE / 资料依据</div><h2 id="x-drawer-title">${name} · 原件核验</h2><p>尚未关联原件页码与引用位置。</p>${files.length?`<p>可查看已导入资料，以下文件尚未自动绑定到此指标：</p>${files.map((f,i)=>`<div class="x-evidence-row"><strong>${esc(f.name)}</strong><button class="x-textbutton" data-preview="${i}">查看原件 ↗</button></div>`).join('')}`:'<div class="x-evidence-source">尚未导入患者档案。导入后可在此查看原件。</div>'}<button class="x-primary" id="x-drawer-archives">患者档案管理 →</button>`);
       drawerBack=()=>evidenceDetail(key,index);previewReturn=()=>evidenceSource(key,index);
     }
-    function archiveDrawer(){drawer(`<div class="x-eyebrow">PATIENT ARCHIVES</div><h2 id="x-drawer-title">患者档案管理</h2><p>${esc($('#x-case-name').value||'新的健康风险分析')} · ${files.length} 份资料</p>${files.length?files.map((f,i)=>`<div class="x-evidence-row"><div><strong>${esc(f.name)}</strong><p style="font-size:12px;margin:4px 0 0">${fileSize(f.file.size)} · 本地保存</p></div><button class="x-textbutton" data-preview="${i}">预览 ↗</button><button class="x-textbutton" data-remove="${i}">移除</button></div>`).join(''):'<div class="x-evidence-source">暂无患者档案。导入 PDF、图片或文本开始。</div>'}<button class="x-primary" id="x-add-more">继续导入资料 ＋</button><p>移除会更新当前工作区，不会删除本地原文件。</p>`)}
+    function archiveDrawer(){drawer(`<div class="x-eyebrow">PATIENT ARCHIVES</div><h2 id="x-drawer-title">患者档案管理</h2><p>${esc($('#x-case-name').value||'新的健康风险分析')} · ${files.length} 份资料</p>${files.length?files.map((f,i)=>`<div class="x-evidence-row"><div><strong>${esc(f.name)}</strong><p style="font-size:12px;margin:4px 0 0">${fileSize(f.file.size)} · ${f.demo?'虚构示例':'本地保存'}</p></div><button class="x-textbutton" data-preview="${i}">预览 ↗</button><button class="x-textbutton" data-remove="${i}">移除</button></div>`).join(''):'<div class="x-evidence-source">暂无患者档案。导入 PDF、图片或文本开始。</div>'}<button class="x-primary" id="x-add-more">继续导入资料 ＋</button><p>移除会更新当前工作区，不会删除本地原文件。</p>`)}
     async function previewFile(index,returnTo=null){
       const f=files[index];if(!f)return;drawer(`<div class="x-eyebrow">SOURCE DOCUMENT</div><h2 id="x-drawer-title">${esc(f.name)}</h2><p>${fileSize(f.file.size)} · 本地原件预览</p><div id="x-source-preview"></div><div class="x-preview-actions" id="x-preview-actions"></div><button class="x-primary" id="${returnTo?'x-preview-back':'x-drawer-archives'}">${returnTo?'返回原件核验':'返回档案管理'}</button>`);drawerBack=returnTo;const serial=previewSerial;
       try{
@@ -322,8 +425,17 @@
       scene.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
       $$('.x-organ').forEach(b=>{const v=systemView[b.dataset.system];b.style.left=(ox+rw*v.x)+'px';b.style.top=(oy+rh*v.y)+'px';b.style.transform=`translate(-50%,-50%) scale(${1/scale})`;b.hidden=state.back||((state.system||state.systemList)&&b.dataset.system!==state.system)});
     }
-    root.addEventListener('click',e=>{const year=e.target.closest('[data-chart-year]');if(year){selectYear(year.dataset.chartYear);return}const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-body-reset')){restoreBody();return}if(b.hasAttribute('data-body-all')){showAllSystems();return}if(b.dataset.evidence){evidenceDetail(...b.dataset.evidence.split(':'));return}if(b.dataset.evidenceSource){evidenceSource(...b.dataset.evidenceSource.split(':'));return}if(b.dataset.go){navigate(b.dataset.go);return}if(b.dataset.system){showSystem(b.dataset.system);return}if(b.dataset.preview!==undefined){previewFile(+b.dataset.preview,previewReturn);return}if(b.dataset.remove!==undefined){const index=+b.dataset.remove,inDrawer=!$('#x-overlay').hidden;files.splice(index,1);inputsChanged(true);renderFiles();if(inDrawer)archiveDrawer();else ($('#x-file-list [data-remove="'+Math.min(index,files.length-1)+'"]')||$('#x-drop')).focus();return}if(b.dataset.risk!==undefined){const i=+b.dataset.risk;state.focus=state.focus===i?-1:i;renderResults();persist();return}if(b.dataset.mode){state.mode=b.dataset.mode;renderResults();persist();return}if(b.dataset.cost){state.cost=b.dataset.cost;renderResults();persist();return}if(b.dataset.year){stopPlayback();state.year=+b.dataset.year;renderResults();persist();return}if(b.dataset.event!==undefined){const i=+b.dataset.event;const events=['急诊入院并急诊 PCI','入院当日化验','血脂与糖化血红蛋白'];drawer(`<div class="x-eyebrow">CLINICAL TIMELINE</div><h2 id="x-drawer-title">${events[i]}</h2><p>${i===2?'2024-03-26':'2024-03-25'}</p><div class="x-evidence-source">保留该病程节点与原始证据、关联器官、风险终点的联动入口。详细病历未随截图提供。</div><button class="x-primary" id="x-drawer-archives">查看关联档案 →</button>`);return}switch(b.id){case'x-replay-opening':globalThis.xiaozaiOpening?.play();break;case'x-menu':workspaceDrawer();break;case'x-use-sample':useSample();break;case'x-cancel-new':workspaceDrawer();break;case'x-new-case':newCasePrompt();break;case'x-confirm-new':resetCase();break;case'x-return-result':navigate('results');break;case'x-regenerate':beginAnalysis();break;case'x-fullscreen':if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('请使用浏览器菜单进入全屏'));}else{document.exitFullscreen?.();}break;case'x-start':beginAnalysis();break;case'x-drop':case'x-add-more':$('#x-files').click();break;case'x-stop':showPage('import');toast('分析已停止，导入资料已保留');break;case'x-skip':completeBuild();break;case'x-preview-back':case'x-close':dismissDrawer();break;case'x-archives':case'x-drawer-archives':archiveDrawer();break;case'x-export':if(workflow.snapshot)reportDrawer();break;case'x-download-report':downloadReport();break;case'x-restore-body':restoreBody();break;case'x-reset-model':globalThis.ZaiAnatomy?.reset();state.zoom=1;state.panX=0;state.panY=0;state.back=false;model();break;case'x-back-model':state.back=!state.back;model();break;case'x-center-model':globalThis.ZaiAnatomy?.reset();state.zoom=1;state.panX=0;state.panY=0;model();break;case'x-zoom-in':if(state.system){globalThis.ZaiAnatomy?.zoomBy(1.15);break}state.zoom=Math.min(1.65,state.zoom+.15);model();break;case'x-zoom-out':if(state.system){globalThis.ZaiAnatomy?.zoomBy(1/1.15);break}state.zoom=Math.max(.7,state.zoom-.15);model();break;case'x-all-systems':showAllSystems();break;case'x-play':if(state.playing){stopPlayback();break}state.playing=true;state.year=1;$('#x-play-label').textContent='暂停推演';renderResults();playTimer=setInterval(()=>{if(state.year>=10){stopPlayback();persist();return}state.year++;renderResults()},1000);break}});
-    $('#x-files').addEventListener('change',e=>{addFiles(e.target.files);e.target.value='';if(!$('#x-overlay').hidden)archiveDrawer()});
+    root.addEventListener('click',e=>{const year=e.target.closest('[data-chart-year]');if(year){selectYear(year.dataset.chartYear);return}const b=e.target.closest('button');if(!b||restoring)return;
+      if(b.dataset.source){
+        if(b.dataset.source!==source||isSample()&&!files.length)switchSource(b.dataset.source);
+        return;
+      }
+      if(b.hasAttribute('data-body-reset')){restoreBody();return}if(b.hasAttribute('data-body-all')){showAllSystems();return}if(b.dataset.evidence){evidenceDetail(...b.dataset.evidence.split(':'));return}if(b.dataset.evidenceSource){evidenceSource(...b.dataset.evidenceSource.split(':'));return}if(b.dataset.go){navigate(b.dataset.go);return}if(b.dataset.system){showSystem(b.dataset.system);return}if(b.dataset.preview!==undefined){previewFile(+b.dataset.preview,previewReturn);return}if(b.dataset.remove!==undefined){const index=+b.dataset.remove,inDrawer=!$('#x-overlay').hidden;files.splice(index,1);inputsChanged(true);renderFiles();if(inDrawer)archiveDrawer();else ($('#x-file-list [data-remove="'+Math.min(index,files.length-1)+'"]')||$('#x-drop')).focus();return}if(b.dataset.risk!==undefined){const i=+b.dataset.risk;state.focus=state.focus===i?-1:i;renderResults();persist();return}if(b.dataset.mode){state.mode=b.dataset.mode;renderResults();persist();return}if(b.dataset.cost){state.cost=b.dataset.cost;renderResults();persist();return}if(b.dataset.year){stopPlayback();state.year=+b.dataset.year;renderResults();persist();return}if(b.dataset.event!==undefined){const i=+b.dataset.event;const events=['急诊入院并急诊 PCI','入院当日化验','血脂与糖化血红蛋白'];drawer(`<div class="x-eyebrow">CLINICAL TIMELINE</div><h2 id="x-drawer-title">${events[i]}</h2><p>${i===2?'2024-03-26':'2024-03-25'}</p><div class="x-evidence-source">保留该病程节点与原始证据、关联器官、风险终点的联动入口。详细病历未随截图提供。</div><button class="x-primary" id="x-drawer-archives">查看关联档案 →</button>`);return}switch(b.id){case'x-replay-opening':globalThis.xiaozaiOpening?.play();break;case'x-menu':workspaceDrawer();break;case'x-use-sample':switchSource('sample');break;case'x-cancel-new':workspaceDrawer();break;case'x-new-case':newCasePrompt();break;case'x-confirm-new':resetCase();break;case'x-return-result':navigate('results');break;case'x-regenerate':beginAnalysis();break;case'x-fullscreen':if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('请使用浏览器菜单进入全屏'));}else{document.exitFullscreen?.();}break;case'x-start':beginAnalysis();break;case'x-drop':case'x-add-more':$('#x-files').click();break;case'x-stop':showPage('import');toast('分析已停止，导入资料已保留');break;case'x-skip':completeBuild();break;case'x-preview-back':case'x-close':dismissDrawer();break;case'x-archives':case'x-drawer-archives':archiveDrawer();break;case'x-export':if(workflow.snapshot)reportDrawer();break;case'x-download-report':downloadReport();break;case'x-restore-body':restoreBody();break;case'x-reset-model':globalThis.ZaiAnatomy?.reset();state.zoom=1;state.panX=0;state.panY=0;state.back=false;model();break;case'x-back-model':state.back=!state.back;model();break;case'x-center-model':globalThis.ZaiAnatomy?.reset();state.zoom=1;state.panX=0;state.panY=0;model();break;case'x-zoom-in':if(state.system){globalThis.ZaiAnatomy?.zoomBy(1.15);break}state.zoom=Math.min(1.65,state.zoom+.15);model();break;case'x-zoom-out':if(state.system){globalThis.ZaiAnatomy?.zoomBy(1/1.15);break}state.zoom=Math.max(.7,state.zoom-.15);model();break;case'x-all-systems':showAllSystems();break;case'x-play':if(state.playing){stopPlayback();break}state.playing=true;state.year=1;$('#x-play-label').textContent='暂停推演';renderResults();playTimer=setInterval(()=>{if(state.year>=10){stopPlayback();persist();return}state.year++;renderResults()},1000);break}});
+    $('#x-files').addEventListener('change',async e=>{
+      const incoming=Array.from(e.target.files);e.target.value='';
+      await addFiles(incoming);
+      if(!$('#x-overlay').hidden)archiveDrawer();
+    });
     let dragDepth=0;
     const dropZone=$('#x-drop'),isFileDrag=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
     dropZone.addEventListener('dragenter',e=>{if(!isFileDrag(e))return;e.preventDefault();dragDepth++;dropZone.classList.add('dragging')});
@@ -348,22 +460,22 @@
     $('#x-twin-img').addEventListener('load',model);
 
     root.addEventListener('keydown',e=>{const tab=e.target.closest('[data-mode]');if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const all=$$('[data-mode]'),i=all.indexOf(tab),next=e.key==='Home'?0:e.key==='End'?all.length-1:(i+(e.key==='ArrowRight'?1:-1)+all.length)%all.length;all[next].click();all[next].focus()});
-    window.addEventListener('popstate',()=>{routeFromHistory=true;const requested=location.hash.slice(1);navigate(requested==='results'?'results':'import');history.replaceState(null,'','#'+state.page);routeFromHistory=false});
-    window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);saveWorkspace()});
-    async function restoreWorkspace(){
-      $('#x-case-date').value=new Date().toLocaleDateString('sv-SE');syncCaseDate();
-      try{const saved=await globalThis.ZaiCaseStore.load();if(saved?.schema===1){
-        files=(saved.files||[]).filter(f=>f.file instanceof Blob);workflow={...workflow,...saved.workflow};state={...state,...saved.state,playing:false};
-        $('#x-case-name').value=saved.caseName||'新的健康风险分析';$('#x-case-date').value=saved.caseDate||'2026-11-17';syncCaseDate();
-        if(workflow.status==='running'){workflow.status='paused';state.page='import'}
-        if(!['import','results'].includes(state.page)||state.page==='results'&&!workflow.snapshot)state.page='import';
-        $('#x-save-status').textContent='已恢复上次的档案与进度';
-      }}catch(error){$('#x-save-status').textContent=error.code==='WORKSPACE_BUSY'?'请关闭旧页面后刷新，完成历史资料清理':'当前浏览器不支持本地保存，可继续体验'}
-      restoring=false;renderFiles();renderResults();renderAnatomy();
-      const requested=location.hash.slice(1),page=requested==='import'?'import':requested==='results'&&workflow.snapshot?'results':state.page;
-      activatePage(page,false,true);history.replaceState(null,'','#'+page);
+    function requestedPage(){
+      return ['build','results'].includes(location.hash.slice(1))?location.hash.slice(1):'import';
     }
-    renderFiles();restoreWorkspace();
+    window.addEventListener('popstate',()=>{
+      const next=history.state?.zaiSource||'sample',page=requestedPage();
+      if(next!==source){switchSource(next,page);return}
+      if((page==='results'&&!canShowResult())||(page==='build'&&!files.length)){
+        history.replaceState({zaiSource:source},'','#import');navigate('import');return;
+      }
+      navigate(page);
+    });
+    window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);saveWorkspace()});
+    // A fresh link opens the sample. A reload can resume a manually selected local workspace.
+    function startWorkspace(){switchSource(history.state?.zaiSource==='local'?'local':'sample',requestedPage(),true)}
+    if(document.readyState==='loading'||location.hash==='#build')document.addEventListener('DOMContentLoaded',startWorkspace,{once:true});
+    else startWorkspace();
 
     document.addEventListener('fullscreenchange',()=>{$('#x-fullscreen').setAttribute('aria-label',document.fullscreenElement?'退出全屏演示':'进入全屏演示');$('#x-fullscreen span').textContent=document.fullscreenElement?'退出全屏':'全屏';});
     root.xiaozaiDemo={showPage,updateProgress,getState:()=>({...state}),setYear:y=>{state.year=y;renderResults()},stop:()=>{clearInterval(buildTimer);stopPlayback()}};

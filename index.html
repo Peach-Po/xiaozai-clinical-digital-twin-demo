@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#091214">
 <meta name="description" content="ZAI临床数字孪生大会演示：导入临床档案，构建数字孪生，查看十年健康风险与医疗费用推演。">
-<title>ZAI · 临床数字孪生</title>
+<title>ZAI · 临床数字孪生体验版</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Manrope-Variable.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="results-cost.css?v=33">
 <link rel="stylesheet" href="results-interactions.css?v=30">
 <link rel="stylesheet" href="organ-focus.css?v=31">
-<link rel="stylesheet" href="product-flow.css?v=32">
+<link rel="stylesheet" href="product-flow.css?v=36">
 <script src="assets/lucide.min.js" defer></script>
 <script src="assets/gsap.min.js" defer></script>
 <script src="organ-viewer.js?v=31" defer></script>
@@ -23,7 +23,7 @@
 <script src="pdf-preview.js?v=32" defer></script>
 <script src="money-motion.js?v=33" defer></script>
 <script src="chart-motion.js?v=35" defer></script>
-<script src="app.js?v=35" defer></script>
+<script src="app.js?v=36" defer></script>
 <script src="opening.js?v=14" defer></script>
 <script src="build-motion.js?v=35" defer></script>
 </head>
@@ -33,7 +33,13 @@
   <header class="x-header">
     <div class="x-row"><button class="x-textbutton" id="x-menu" aria-label="打开分析导航"><i data-lucide="menu" aria-hidden="true"></i></button><button class="x-brand x-zai-brand" data-go="import" aria-label="ZAI · 返回资料导入"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 64" class="x-zai-lockup" aria-hidden="true"><defs><mask id="lockup" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><ellipse cx="32" cy="32" rx="30" ry="27" fill="white"/><circle cx="32" cy="32" r="15.5" fill="black"/><path d="M17.5 2V62M46.5 2V62" stroke="black" stroke-width="3"/></mask></defs><ellipse cx="32" cy="32" rx="30" ry="27" fill="#B8E2D1" mask="url(#lockup)"/><g transform="translate(82 2.5) scale(1.3)" color="#EDF3EC"><g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="butt" stroke-linejoin="round"><path d="M2.6 6.6H33.4L3.6 37.4H34.4"/><path d="M45.8 40V22.6A16 16 0 0 1 77.8 22.6V40M45.8 27H77.8"/><path d="M91.8 4V40"/></g></g></svg></button></div>
     <nav class="x-steps" aria-label="分析流程"><button class="x-step" data-go="import" aria-current="step"><span>01</span> 导入临床档案</button><span class="x-step-rule"></span><button class="x-step" data-go="build"><span>02</span> 构建数字孪生</button><span class="x-step-rule"></span><button class="x-step" data-go="results"><span>03</span> 推演未来十年</button></nav>
-    <div class="x-row x-top-actions"><span class="x-demo"><span class="x-dot"></span>大会演示</span><button class="x-ghost" id="x-fullscreen" aria-label="进入全屏演示"><i data-lucide="maximize" aria-hidden="true"></i><span>全屏</span></button></div>
+    <div class="x-row x-top-actions">
+      <div class="x-source-switch" role="group" aria-label="病例来源">
+        <button data-source="sample" aria-pressed="true">示例体验</button>
+        <button data-source="local" aria-pressed="false">自行导入</button>
+      </div>
+      <button class="x-ghost" id="x-fullscreen" aria-label="进入全屏演示"><i data-lucide="maximize" aria-hidden="true"></i><span>全屏</span></button>
+    </div>
   </header>
   <main>
     <section class="x-page x-import-v2" data-page="import" data-opening="ready" aria-label="导入患者档案资料">
@@ -72,11 +78,11 @@
       </div>
       </div>
       <div class="x-import-console">
-        <div class="x-console-heading"><div class="x-console-eyebrow"><span>01 / CLINICAL ARCHIVES</span><span class="x-console-status" data-ready="false"><span class="x-dot"></span>待导入</span></div><h2>导入患者档案资料</h2><p>从一份临床原件，开启十年健康推演。</p></div>
+        <div class="x-console-heading"><div class="x-console-eyebrow"><span>01 / CLINICAL ARCHIVES</span><span class="x-console-status" data-ready="false"><span class="x-dot"></span>待导入</span></div><h2>导入患者档案资料</h2><p id="x-import-hint">已载入示例病例，可直接生成数字孪生。</p></div>
         <div class="x-console-upload"><button class="x-upload-entry" id="x-drop"><span class="x-document-stack" aria-hidden="true"><i data-lucide="upload"></i></span><strong>选择患者档案</strong><span>或将文件拖放至此</span><small>支持 PDF、门诊/出院图片、检验单文本•单份不超过 20 MB</small></button><input id="x-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" hidden><p class="x-validation" id="x-file-error" role="alert" hidden></p></div>
         <div class="x-console-files" hidden><div class="x-file-list-heading"><span data-file-count role="status">0 份资料已就绪</span><span id="x-file-list-hint">支持多份导入</span></div><div class="x-file-list" id="x-file-list" tabindex="0" role="region" aria-label="已导入的患者档案"></div></div>
         <details class="x-case-settings" id="x-case-settings"><summary><span><i data-lucide="sliders-horizontal" aria-hidden="true"></i>病例信息</span><span id="x-case-summary">评估基准日 <i data-lucide="chevron-down" aria-hidden="true"></i></span></summary><div class="x-case-fields"><label class="x-label">病例名称<input class="x-input" id="x-case-name" value="新的健康风险分析" maxlength="50"></label><label class="x-label">评估基准日<input class="x-input" type="date" id="x-case-date" value=""></label></div></details>
-        <div class="x-console-action"><button class="x-primary x-launch" id="x-start" disabled><span>生成数字孪生</span><i data-lucide="arrow-right" aria-hidden="true"></i></button><p><i data-lucide="shield-check" aria-hidden="true"></i>档案保存在此浏览器 · 当前为交互演示</p><button class="x-textbutton x-sample-entry" id="x-use-sample">体验示例病例</button><button class="x-textbutton x-resume-result" id="x-return-result" hidden>返回已生成结果 →</button><span id="x-save-status" class="x-save-status" role="status"></span></div>
+        <div class="x-console-action"><button class="x-primary x-launch" id="x-start" disabled><span>生成数字孪生</span><i data-lucide="arrow-right" aria-hidden="true"></i></button><p><i data-lucide="shield-check" aria-hidden="true"></i><span id="x-source-note">虚构示例病例 · 仅供演示</span></p><button class="x-textbutton x-sample-entry" id="x-use-sample" hidden>体验示例病例</button><button class="x-textbutton x-resume-result" id="x-return-result" hidden>返回已生成结果 →</button><span id="x-save-status" class="x-save-status" role="status"></span></div>
       </div>
     </section>
     <section class="x-page x-build x-build-v2" data-page="build" aria-label="正在构建数字孪生" hidden>
